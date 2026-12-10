@@ -1,0 +1,60 @@
+---
+/* /wedding-party: a short page for the wedding party. English only and
+   unlisted, by decision: see src/lib/page-exceptions.mjs, which also exempts it
+   from the EN/PT-BR page-parity check. Shared by direct link only; not in the
+   menu, footer or sitemap, and marked noindex. Every name here is invented. */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Section from '../components/Section.astro';
+import BackButton from '../components/BackButton.astro';
+import { ICONS } from '../lib/site.ts';
+import { COUPLE_NAMES } from '../config/wedding';
+
+const roles = [
+  { role: 'Best person', name: 'Guest Two', icon: ICONS.glass },
+  { role: 'Maid of honor', name: 'Guest Five', icon: ICONS.flower },
+  { role: 'Officiant', name: 'Guest Nine', icon: ICONS.shell },
+  { role: 'Ring bearer', name: 'Guest Ten (age 6)', icon: ICONS.kite },
+];
+
+const timeline = [
+  { when: 'Sat 2:00 PM', what: 'Photos in the garden (wedding party only)' },
+  { when: 'Sat 4:15 PM', what: 'Line up by the glasshouse doors' },
+  { when: 'Sat 4:45 PM', what: 'Ceremony' },
+  { when: 'Sat 7:30 PM', what: 'Toasts: best person, then maid of honor (three minutes each)' },
+];
+---
+
+<BaseLayout locale="en" title={`Wedding party · ${COUPLE_NAMES}`} description="Notes for the wedding party." noindex>
+  <main id="main">
+    <Section>
+      <div class="text-center">
+        <div class="eyebrow text-coral">For the wedding party</div>
+        <h1 class="section-h">Who does what</h1>
+        <p class="lead mx-auto">Thank you for standing with us. Here is the short version of the day.</p>
+      </div>
+      <ul class="mt-10 grid gap-[18px] sm:grid-cols-2">
+        {roles.map((r) => (
+          <li class="flex items-center gap-4 rounded-card border border-line bg-card p-6">
+            <img src={r.icon} alt="" class="h-12 w-12" />
+            <div>
+              <div class="font-mono text-[11.5px] font-bold uppercase tracking-[0.2em] text-ink-soft">{r.role}</div>
+              <div class="font-display text-[24px]">{r.name}</div>
+            </div>
+          </li>
+        ))}
+      </ul>
+      <h2 class="section-h mt-14 text-center">On the day</h2>
+      <ul class="mx-auto mt-6 max-w-[640px]">
+        {timeline.map((row) => (
+          <li class="grid grid-cols-[130px_1fr] gap-4 border-t border-line py-4 last:border-b">
+            <span class="font-mono text-sm font-bold">{row.when}</span>
+            <span class="text-ink-soft">{row.what}</span>
+          </li>
+        ))}
+      </ul>
+      <div class="mt-12 text-center">
+        <BackButton locale="en" />
+      </div>
+    </Section>
+  </main>
+</BaseLayout>

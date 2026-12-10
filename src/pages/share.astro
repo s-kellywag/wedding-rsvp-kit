@@ -1,0 +1,42 @@
+---
+/* ----------------------------------------------------------------------------
+   /share — guest photo upload. Open from a personal link (?t=<token>); the
+   couple's private link adds &k=<coupleKey> to skip moderation.
+
+   ROUTING / i18n: this UNPREFIXED route is the CANONICAL share URL: the links
+   /share?k=… (couple) and /share?t=<token> (guests) resolve here unchanged. It must keep working, so it stays a static EN shell.
+   For Portuguese guests we DON'T move this route: the PhotoUpload island reads
+   a ?lang=pt (or ?lang=pt-BR) query param client-side and switches its UI to
+   PT-BR — so /share?t=…&lang=pt gives a PT uploader while the bare links stay
+   valid. A co-equal fully-Portuguese page also lives at /pt-br/share (rendered
+   from the same island with locale="pt-BR"); the language toggle points there.
+   ---------------------------------------------------------------------------- */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Section from '../components/Section.astro';
+import BackButton from '../components/BackButton.astro';
+import PhotoUpload from '../components/PhotoUpload.svelte';
+import { useTranslations } from '../i18n/ui';
+
+const locale = 'en' as const;
+const t = useTranslations(locale);
+---
+
+<BaseLayout
+  locale={locale}
+  title={t('share.title')}
+  description={t('share.metaDesc')}
+>
+  <main id="main">
+    <Section center>
+      <div class="eyebrow text-brand">{t('share.eyebrow')}</div>
+      <h1 class="section-h">{t('share.h')}</h1>
+      <p class="lead mx-auto">{t('share.lead')}</p>
+      <div class="mt-8">
+        <PhotoUpload client:load />
+      </div>
+      <div class="mt-12">
+        <BackButton locale={locale} />
+      </div>
+    </Section>
+  </main>
+</BaseLayout>

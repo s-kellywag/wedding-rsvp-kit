@@ -1,0 +1,13 @@
+---
+/* Container — centers content to the design max-width with responsive padding.
+   Presentation-agnostic primitive; styling via tokens only. */
+interface Props {
+  as?: keyof HTMLElementTagNameMap;
+  class?: string;
+}
+const { as: Tag = 'div', class: className = '' } = Astro.props;
+---
+
+<Tag class:list={['mx-auto w-full max-w-container px-pad', className]}>
+  <slot />
+</Tag>

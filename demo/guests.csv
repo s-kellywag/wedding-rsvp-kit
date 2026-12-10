@@ -1,0 +1,13 @@
+Name,Household,Guest Role,Email,Phone,Language,Immediate Family,Allowed +1,Allowed Children,Invited_BeachPicnic,Invited_RehearsalDinner,Invited_CeremonyReception,Invited_DayAfterBrunch,Demo_Token,Demo_Note
+Guest One,Household One,Primary,guest01@wedding.example,+00 0000 0001,en,TRUE,TRUE,3,TRUE,TRUE,TRUE,TRUE,demo,"the lot: every event, a +1 and up to 3 children"
+Guest Two,Household Two,Primary,guest02@wedding.example,+00 0000 0002,en,TRUE,FALSE,0,TRUE,TRUE,TRUE,TRUE,family,"close family: all four events, no +1, no children"
+Guest Three,Household Three,Primary,guest03@wedding.example,+00 0000 0003,en,FALSE,FALSE,2,TRUE,FALSE,TRUE,FALSE,partial,"partial invitation: two events, 2 children"
+Guest Four,Household Four,Primary,guest04@wedding.example,+00 0000 0004,en,FALSE,TRUE,1,TRUE,FALSE,TRUE,TRUE,answered,already answered: opens on the review screen
+Guest Five,Household Five,Primary,guest05@wedding.example,+00 0000 0005,en,TRUE,TRUE,3,TRUE,TRUE,TRUE,TRUE,long,longest page: every field filled
+Guest Six,Household Six,Primary,guest06@wedding.example,+00 0000 0006,pt-BR,FALSE,TRUE,2,TRUE,FALSE,TRUE,TRUE,ptbr,Portuguese household: /rsvp redirects to /pt-br/rsvp
+Guest Seven,Household Seven,Primary,guest07@wedding.example,+00 0000 0007,en,FALSE,FALSE,0,TRUE,FALSE,TRUE,TRUE,solo,"solo guest, no +1"
+Guest Eight,Household Eight,Primary,guest08@wedding.example,+00 0000 0008,en,FALSE,TRUE,0,TRUE,FALSE,TRUE,TRUE,plusone,"a +1, no children"
+Guest Nine,Household Nine,Primary,guest09@wedding.example,+00 0000 0009,pt-BR,FALSE,FALSE,2,TRUE,FALSE,TRUE,TRUE,kids,"children only, in Portuguese"
+Guest Ten,Household Ten,Primary,guest10@wedding.example,+00 0000 0010,en,TRUE,FALSE,1,TRUE,TRUE,TRUE,TRUE,rehearsal,family-only event plus one child
+Guest Eleven,Household Eleven,Primary,guest11@wedding.example,+00 0000 0011,pt-BR,FALSE,FALSE,0,TRUE,FALSE,TRUE,TRUE,solo-pt,solo guest in Portuguese
+Guest Twelve,Household Twelve,Primary,guest12@wedding.example,+00 0000 0012,en,FALSE,TRUE,0,FALSE,FALSE,TRUE,FALSE,wedding-only,"wedding day only, with a +1"

@@ -1,0 +1,28 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import BackButton from '../../components/BackButton.astro';
+import Section from '../../components/Section.astro';
+import Gallery from '../../components/Gallery.astro';
+import LangToggle from '../../components/LangToggle.astro';
+import { localePath } from '../../i18n/utils';
+import { useTranslations } from '../../i18n/ui';
+import { WEDDING } from '../../config/wedding';
+
+const locale = 'pt-BR' as const;
+const t = useTranslations(locale);
+---
+
+<BaseLayout locale={locale} title={t('gal.title')} description={t('gal.metaDesc')}>
+  <header class="fixed inset-x-0 top-0 z-50 flex items-center justify-between gap-4 border-b border-line bg-paper/80 px-pad py-3.5 backdrop-blur">
+    <a href={localePath(locale, '')} class="font-display text-2xl">{WEDDING.couple.first} <span class="text-brand">&amp;</span> {WEDDING.couple.second}</a>
+    <LangToggle locale={locale} />
+  </header>
+  <main id="main" class="pt-24">
+    <Section>
+      <Gallery locale={locale} full />
+      <div class="mt-12 text-center">
+        <BackButton locale={locale} />
+      </div>
+    </Section>
+  </main>
+</BaseLayout>

@@ -1,0 +1,116 @@
+---
+/* ----------------------------------------------------------------------------
+   BaseLayout — sets <html lang>, reciprocal hreflang + self-canonical, OG/meta,
+   loads fonts (display=swap) and global styles. Renders fully without JS.
+   ---------------------------------------------------------------------------- */
+import '../styles/global.css';
+import { HTML_LANG, DEFAULT_LOCALE, type Locale } from '../i18n/config';
+import { localeAlternates, switchLocalePath } from '../i18n/utils';
+import { useTranslations } from '../i18n/ui';
+import { WEDDING, COUPLE_NAMES } from '../config/wedding';
+
+interface Props {
+  locale: Locale;
+  title: string;
+  description: string;
+  /** Explicit per-locale paths for hreflang + x-default.
+   *
+   *  The default derivation swaps the FIRST path segment for the locale, which
+   *  is right for the prefixed pages but wrong for an unprefixed sub-page: on
+   *  `/rsvp` it would advertise `/en` and `/pt-br` (the homepages), and from
+   *  `/pt-br/rsvp` it would point at `/en/rsvp`, which doesn't exist. Pages with
+   *  a hand-built locale pair pass their real routes here (see lib/site.ts →
+   *  RSVP_PATH). */
+  alternatePaths?: Record<Locale, string>;
+  /** Unlisted, single-language page (see src/lib/page-exceptions.mjs): adds
+   *  robots noindex and drops the hreflang pair, since there is no other
+   *  language to point at. Every other page leaves this off. */
+  noindex?: boolean;
+  /** Load the Google Fonts stylesheet without blocking first paint (swapped in
+   *  on load; a <noscript> link keeps it working with JS off). Opt-in, so every
+   *  page that doesn't pass it keeps loading fonts exactly as before. */
+  deferFonts?: boolean;
+}
+
+const { locale, title, description, alternatePaths, noindex = false, deferFonts = false } = Astro.props;
+const FONTS_CSS = WEDDING.theme.fontsCss;
+const t = useTranslations(locale);
+
+const site = Astro.site ?? new URL(WEDDING.siteUrl);
+const canonical = new URL(Astro.url.pathname, site).href;
+const alternates = alternatePaths
+  ? (Object.entries(alternatePaths) as [Locale, string][]).map(([l, path]) => ({
+      locale: l,
+      path,
+    }))
+  : localeAlternates(Astro.url);
+const xDefault = new URL(
+  alternatePaths?.[DEFAULT_LOCALE] ?? switchLocalePath(Astro.url, DEFAULT_LOCALE),
+  site,
+).href;
+
+// Share-card image for link previews (chat apps, email, social), 1200x630.
+const ogImage = new URL('/og-image.png', site).href;
+---
+
+<!doctype html>
+<html lang={HTML_LANG[locale]}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
+
+    {/* Reciprocal hreflang — co-equal locales + x-default */}
+    {
+      !noindex &&
+        alternates.map(({ locale: l, path }) => (
+          <link rel="alternate" hreflang={HTML_LANG[l]} href={new URL(path, site).href} />
+        ))
+    }
+    {!noindex && <link rel="alternate" hreflang="x-default" href={xDefault} />}
+
+    {/* Open Graph */}
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:locale" content={HTML_LANG[locale].replace('-', '_')} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:alt" content={`${COUPLE_NAMES} · ${WEDDING.venue.city}`} />
+
+    {/* Twitter / X card (also used by some preview scrapers) */}
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+
+    {/* Fonts: the theme faces from src/config/wedding.ts. display=swap. */}
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    {
+      deferFonts ? (
+        <>
+          <link rel="preload" as="style" href={FONTS_CSS} onload="this.onload=null;this.rel='stylesheet'" />
+          <noscript>
+            <link rel="stylesheet" href={FONTS_CSS} />
+          </noscript>
+        </>
+      ) : (
+        <link rel="stylesheet" href={FONTS_CSS} />
+      )
+    }
+
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    {/* Page-specific additions (e.g. a font only one page uses). */}
+    <slot name="head" />
+  </head>
+  <body>
+    <a href="#main" class="skip-link">{t('common.skipToContent')}</a>
+    <slot />
+  </body>
+</html>

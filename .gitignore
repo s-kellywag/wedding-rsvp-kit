@@ -1,0 +1,28 @@
+# build output
+dist/
+.output/
+.vercel/
+
+# deps
+node_modules/
+
+# astro
+.astro/
+
+# env / secrets: never commit the Web App URL of a real deployment
+.env
+.env.*
+!.env.example
+
+# demo run output (mock backend writes here)
+demo/out/
+
+# os / editor
+.DS_Store
+*.log
+__pycache__/
+
+# Guest data: never commit a real guest list
+*.xlsx
+*.xls
+~$*

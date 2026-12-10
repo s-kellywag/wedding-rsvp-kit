@@ -1,0 +1,103 @@
+---
+/* ----------------------------------------------------------------------------
+   Gallery: shared by the homepage (teaser) and the /gallery page (full).
+   This kit ships NO photos: the grid shows labeled placeholder tiles, and the
+   UploadedPhotos islands pull approved uploads (couple + guests) at runtime
+   from /api/rsvp?photos=1 (Drive file IDs from apps-script/photos.gs).
+   `full={false}` (default) shows a teaser + "See the full gallery" link.
+   ---------------------------------------------------------------------------- */
+import UploadedPhotos from './UploadedPhotos.svelte';
+import { useTranslations } from '../i18n/ui';
+import { localePath } from '../i18n/utils';
+import { ICONS } from '../lib/site.ts';
+import type { Locale } from '../i18n/config';
+
+interface Props {
+  locale: Locale;
+  full?: boolean;
+}
+const { locale, full = false } = Astro.props;
+const t = useTranslations(locale);
+
+const TEASER = 6; // tiles shown on the homepage teaser
+const islandLimit = full ? 0 : TEASER; // 0 = show all
+const tones = ['bg-teal/20', 'bg-gold/25', 'bg-shell/30', 'bg-ocean/15', 'bg-palm/20', 'bg-coral/15'];
+const icons = [ICONS.wave, ICONS.flower, ICONS.glass, ICONS.boat, ICONS.palm, ICONS.sun];
+const tiles = Array.from({ length: full ? 12 : TEASER }, (_, i) => ({
+  tone: tones[i % tones.length],
+  icon: icons[i % icons.length],
+  n: i + 1,
+}));
+---
+
+<div class="text-center">
+  <div class="eyebrow text-shell">{t('gal.eyebrow')}</div>
+  <h2 class="section-h">{t('gal.h')}</h2>
+  <p class="lead mx-auto">{t('gal.lead')}</p>
+</div>
+
+{/* Placeholder tiles: swap for your own photos (see README, "Make it yours"). */}
+<div class="mt-9 grid grid-cols-2 gap-3.5 md:grid-cols-3">
+  {tiles.map((tile) => (
+    <div class:list={['grid aspect-[4/3] place-items-center rounded-card', tile.tone]}>
+      <div class="flex flex-col items-center gap-2">
+        <img src={tile.icon} alt="" class="h-12 w-12 opacity-80" />
+        <span class="font-mono text-[11px] uppercase tracking-label text-ink-soft">{t('gal.soon')} {tile.n}</span>
+      </div>
+    </div>
+  ))}
+</div>
+
+<UploadedPhotos group="couple" heading={t('gal.ours')} accent="text-teal" limit={islandLimit} expandLabel={t('gal.expand')} client:load />
+
+{/* Shared by our guests (approved uploads) */}
+<UploadedPhotos group="guests" heading={t('gal.guests')} accent="text-shell" limit={islandLimit} expandLabel={t('gal.expand')} client:load />
+
+{/* Teaser → full gallery page */}
+{!full && (
+  <div class="mt-10 text-center">
+    <a href={localePath(locale, 'gallery')} class="inline-flex rounded-pill bg-brand px-8 py-4 font-mono text-sm font-bold uppercase tracking-label text-white shadow-btn transition-transform hover:-translate-y-0.5">{t('gal.viewAll')} →</a>
+  </div>
+)}
+
+{/* Share CTA */}
+<div class="mt-6 text-center">
+  <a href={locale === 'pt-BR' ? '/pt-br/share' : '/share'} class="inline-flex rounded-pill border-[1.5px] border-ink px-7 py-3.5 font-mono text-sm font-bold uppercase tracking-label text-ink transition-colors hover:bg-ink hover:text-white">{t('gal.shareCta')} ↗</a>
+</div>
+
+{/* Click-to-expand lightbox — shared by every photo (repo + uploads). Native
+    <dialog>: progressive enhancement, closes on Esc/backdrop/×. */}
+<dialog id="photo-lightbox" class="photo-lightbox bg-transparent p-0 text-ink">
+  <button type="button" data-lb-close aria-label={t('gal.close')} class="fixed right-4 top-4 z-10 grid h-11 w-11 place-items-center rounded-pill bg-paper/90 font-mono text-2xl leading-none shadow-card">×</button>
+  <img alt="" class="mx-auto max-h-[88vh] w-auto max-w-[92vw] rounded-card object-contain shadow-card-hover" />
+</dialog>
+
+<script>
+  const dlg = document.getElementById('photo-lightbox') as HTMLDialogElement | null;
+  const fullImg = dlg?.querySelector('img') as HTMLImageElement | null;
+  if (dlg && fullImg) {
+    // Delegated so it also catches island tiles added to the DOM after load.
+    document.addEventListener('click', (e) => {
+      const trigger = (e.target as HTMLElement).closest('[data-zoom]');
+      if (!trigger) return;
+      const full = trigger.getAttribute('data-full');
+      if (!full) return;
+      fullImg.src = full;
+      dlg.showModal();
+    });
+    dlg.querySelector('[data-lb-close]')?.addEventListener('click', () => dlg.close());
+    dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); }); // backdrop
+    dlg.addEventListener('close', () => fullImg.removeAttribute('src')); // stop loading
+  }
+</script>
+
+<style>
+  dialog.photo-lightbox::backdrop {
+    background: rgba(28, 24, 19, 0.82);
+    backdrop-filter: blur(3px);
+  }
+  dialog.photo-lightbox {
+    max-width: 100vw;
+    max-height: 100vh;
+  }
+</style>

@@ -1,0 +1,25 @@
+---
+/* Section — a long-scroll section with vertical rhythm + an anchor id.
+   Presentation-agnostic primitive; styling via tokens only. */
+import Container from './Container.astro';
+
+interface Props {
+  id?: string;
+  class?: string;
+  center?: boolean;
+  contained?: boolean; // wrap children in a Container (default true)
+}
+const { id, class: className = '', center = false, contained = true } = Astro.props;
+---
+
+<section id={id} class:list={['py-section-y', className]}>
+  {
+    contained ? (
+      <Container class={center ? 'text-center' : ''}>
+        <slot />
+      </Container>
+    ) : (
+      <slot />
+    )
+  }
+</section>

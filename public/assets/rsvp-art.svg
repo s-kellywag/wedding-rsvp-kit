@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1400" preserveAspectRatio="xMidYMax slice">
+  <!-- Generated for Wedding RSVP Kit: an invented harbor at sunset with a glasshouse on a hill. -->
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f6c7a8"/>
+      <stop offset=".55" stop-color="#f8b296"/>
+      <stop offset="1" stop-color="#f3d9a4"/>
+    </linearGradient>
+    <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5f8fa8"/>
+      <stop offset="1" stop-color="#2d4f8a"/>
+    </linearGradient>
+  </defs>
+  <rect width="1000" height="1400" fill="url(#sky)"/>
+  <circle cx="640" cy="930" r="120" fill="#fbe3a0" opacity=".9"/>
+  <path d="M0 1010 C120 960 260 970 380 1000 C520 1035 650 990 800 980 C880 975 950 990 1000 1000 V1400 H0Z" fill="#c98f7a" opacity=".55"/>
+  <rect y="1030" width="1000" height="370" fill="url(#sea)"/>
+  <g stroke="#fbe3a0" stroke-width="6" stroke-linecap="round" opacity=".7">
+    <path d="M560 1070h160M590 1105h100M610 1140h60"/>
+  </g>
+  <path d="M0 1160 C140 1080 300 1080 420 1150 C480 1185 520 1240 560 1400 H0Z" fill="#3f7d4e"/>
+  <path d="M0 1230 C120 1190 260 1200 360 1260 C420 1300 450 1350 470 1400 H0Z" fill="#2f6340"/>
+  <g transform="translate(150 1040)">
+    <path d="M0 90 L0 40 L70 0 L140 40 L140 90 Z" fill="#e9f3ef" stroke="#1d1f1a" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M35 90V20M70 90V0M105 90V20M0 60h140" stroke="#1d1f1a" stroke-width="3"/>
+    <rect x="58" y="62" width="24" height="28" fill="#f2c14e"/>
+  </g>
+  <g transform="translate(780 1110)">
+    <path d="M0 30h90l-14 20H14z" fill="#f2f1ea"/>
+    <path d="M45 30V-30" stroke="#1d1f1a" stroke-width="3"/>
+    <path d="M48 -26l32 50H48z" fill="#fff"/>
+  </g>
+  <path d="M1000 1120 C900 1110 840 1150 820 1400 H1000Z" fill="#8a6a44" opacity=".85"/>
+  <g transform="translate(900 990)">
+    <path d="M-12 130l6-110h12l6 110z" fill="#f2f1ea" stroke="#1d1f1a" stroke-width="3"/>
+    <rect x="-10" y="0" width="20" height="20" fill="#f2c14e" stroke="#1d1f1a" stroke-width="3"/>
+    <path d="M-8 60h16M-10 95h20" stroke="#d0543c" stroke-width="10"/>
+  </g>
+  <g fill="none" stroke="#1d1f1a" stroke-width="3" stroke-linecap="round" opacity=".55">
+    <path d="M300 700q12-10 24 0q12-10 24 0"/><path d="M420 640q9-8 18 0q9-8 18 0"/>
+  </g>
+</svg>

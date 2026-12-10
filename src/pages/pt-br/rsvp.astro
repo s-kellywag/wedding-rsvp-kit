@@ -1,0 +1,32 @@
+---
+/* ----------------------------------------------------------------------------
+   /pt-br/rsvp — the co-equal Portuguese RSVP page.
+
+   Renders the SAME RsvpPage component as the canonical /rsvp, with
+   locale="pt-BR", so the page chrome, the form, its validation messages and its
+   confirmations are all Portuguese. Personal-link params still work: ?t= is read
+   client-side by the island regardless of path, so /pt-br/rsvp?t=… behaves
+   exactly like the unprefixed route.
+
+   Guests reach it three ways: automatically, when their household's stored
+   RSVP_Language is pt-BR (the island redirects here, token intact); explicitly,
+   via ?lang=pt on /rsvp; or by using the language toggle. The canonical live
+   link remains the unprefixed /rsvp?t=… — this page does not replace it.
+   ---------------------------------------------------------------------------- */
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import RsvpPage from '../../components/RsvpPage.astro';
+import { useRsvpTranslations } from '../../i18n/rsvp';
+import { RSVP_PATH } from '../../lib/site.ts';
+
+const locale = 'pt-BR' as const;
+const t = useRsvpTranslations(locale);
+---
+
+<BaseLayout
+  locale={locale}
+  title={t('page.title')}
+  description={t('page.metaDesc')}
+  alternatePaths={RSVP_PATH}
+>
+  <RsvpPage locale={locale} />
+</BaseLayout>

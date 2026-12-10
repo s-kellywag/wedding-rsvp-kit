@@ -1,0 +1,41 @@
+{
+  "name": "wedding-rsvp-kit",
+  "type": "module",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A bilingual (EN + PT-BR) wedding site with a private RSVP link per household, an Apps Script backend and a local mock backend.",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "start": "astro dev",
+    "build": "npm run check:i18n && ASTRO_TELEMETRY_DISABLED=1 astro build",
+    "astro": "astro",
+    "check:i18n": "node scripts/i18n-parity.mjs",
+    "mock": "python3 scripts/rsvp-mock-backend.py 8787",
+    "demo:data": "python3 demo/make_guests.py",
+    "test:mock": "python3 -m unittest discover -s tests -p 'test_*.py'",
+    "test:e2e": "node demo/e2e.mjs",
+    "test": "npm run test:mock && npm run test:e2e",
+    "screenshots": "node scripts/screenshots.mjs",
+    "check": "astro check",
+    "og-image": "node scripts/make-og-image.mjs"
+  },
+  "dependencies": {
+    "@astrojs/check": "^0.9.8",
+    "@astrojs/sitemap": "^3.7.2",
+    "@astrojs/svelte": "^7.2.5",
+    "@astrojs/tailwind": "^6.0.2",
+    "@astrojs/vercel": "^8.2.11",
+    "@types/node": "^25.6.0",
+    "astro": "^5.7.10",
+    "svelte": "^5.55.4",
+    "tailwindcss": "^3.4.19",
+    "typescript": "^5.9.3"
+  },
+  "devDependencies": {
+    "playwright": "1.62.1"
+  }
+}

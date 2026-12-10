@@ -1,0 +1,508 @@
+---
+/* ----------------------------------------------------------------------------
+   Home: the long-scroll page rendered by both /en/ and /pt-br/. Named Tailwind
+   tokens only (no hex/font literals). Content comes from the t() dictionary,
+   the content collections and src/config/wedding.ts.
+
+   Interactivity: decorative hero float (CSS), countdown + nav + mobile menu
+   (small vanilla <script>, progressive enhancement), FAQ via native <details>
+   (works with JS disabled). The RSVP form is its own island on /rsvp.
+   ---------------------------------------------------------------------------- */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Section from '../components/Section.astro';
+import Container from '../components/Container.astro';
+import LangToggle from '../components/LangToggle.astro';
+import Gallery from './Gallery.astro';
+import { useTranslations, type UIKey } from '../i18n/ui';
+import { getLocalized } from '../lib/content.ts';
+import { SITE_LINKS, ICONS, RSVP_LANG_PATH } from '../lib/site.ts';
+import { WEDDING } from '../config/wedding';
+import { RSVP_ANNOUNCED } from '../lib/rsvp-gate.ts';
+import type { Locale } from '../i18n/config';
+import { render } from 'astro:content';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const t = useTranslations(locale);
+
+// ---- data ----------------------------------------------------------------
+const events = await getLocalized('events', locale);
+const eventsRendered = await Promise.all(
+  events.map(async (e) => ({ entry: e, Content: (await render(e)).Content })),
+);
+const faq = await getLocalized('faq', locale);
+const faqRendered = await Promise.all(
+  faq.map(async (f) => ({ entry: f, Content: (await render(f)).Content })),
+);
+
+const audienceKey: Record<string, UIKey> = {
+  all: 'sch.all',
+  selected: 'sch.selected',
+  family: 'sch.family',
+  everyone: 'sch.everyone',
+};
+// Static maps so Tailwind's JIT sees full class strings.
+const accentText: Record<string, string> = {
+  coral: 'text-coral', teal: 'text-teal', ocean: 'text-ocean',
+  palm: 'text-palm', gold: 'text-gold', shell: 'text-shell',
+};
+// One icon per event, keyed by content slug.
+const eventIcon: Record<string, string> = {
+  'beach-picnic': ICONS.umbrella,
+  'rehearsal-dinner': ICONS.glass,
+  wedding: ICONS.flower,
+  'day-after-brunch': ICONS.sun,
+};
+
+const navLinks: { href: string; key: UIKey }[] = [
+  { href: '#story', key: 'nav.story' },
+  { href: '#details', key: 'nav.details' },
+  { href: '#schedule', key: 'nav.schedule' },
+  { href: '#rsvp', key: 'nav.rsvp' },
+  { href: '#gallery', key: 'nav.gallery' },
+  { href: '#city', key: 'nav.city' },
+  { href: '#travel', key: 'nav.travel' },
+  { href: '#faq', key: 'nav.faq' },
+];
+
+const detailCards: { k: UIKey; v: UIKey; d: UIKey; icon: string }[] = [
+  { k: 'det.c1k', v: 'det.c1v', d: 'det.c1d', icon: ICONS.flower },
+  { k: 'det.c2k', v: 'det.c2v', d: 'det.c2d', icon: ICONS.glass },
+  { k: 'det.c3k', v: 'det.c3v', d: 'det.c3d', icon: ICONS.shell },
+];
+
+const cityCards: { t: UIKey; d: UIKey; icon: string }[] = [
+  { t: 'city.1t', d: 'city.1d', icon: ICONS.lighthouse },
+  { t: 'city.2t', d: 'city.2d', icon: ICONS.fish },
+  { t: 'city.3t', d: 'city.3d', icon: ICONS.kite },
+  { t: 'city.4t', d: 'city.4d', icon: ICONS.boat },
+];
+
+const travelCards: { t: UIKey; d: UIKey; icon: string; href?: string }[] = [
+  { t: 'trv.1t', d: 'trv.1d', icon: ICONS.kite },
+  { t: 'trv.2t', d: 'trv.2d', icon: ICONS.chair },
+  { t: 'trv.3t', d: 'trv.3d', icon: ICONS.boat },
+  { t: 'trv.4t', d: 'trv.4d', icon: ICONS.sun },
+];
+
+// Story photo placeholders (no real photos in this kit).
+const storyTiles = [
+  { cls: 'col-span-2 h-60 bg-teal/20', icon: ICONS.wave },
+  { cls: 'h-40 bg-gold/25', icon: ICONS.flower },
+  { cls: 'h-40 bg-shell/30', icon: ICONS.glass },
+];
+
+// Hero scatter — decorative, edges only. {icon, x%, y%, size px, rotate deg}
+const scatter: { i: string; x: number; y: number; s: number; r: number }[] = [
+  { i: ICONS.fish, x: 11, y: 14, s: 110, r: -7 },
+  { i: ICONS.shell, x: 31, y: 8, s: 84, r: 8 },
+  { i: ICONS.flower, x: 64, y: 9, s: 96, r: -5 },
+  { i: ICONS.kite, x: 88, y: 13, s: 120, r: 5 },
+  { i: ICONS.lighthouse, x: 94, y: 34, s: 100, r: 7 },
+  { i: ICONS.shell, x: 95, y: 60, s: 92, r: -6 },
+  { i: ICONS.fish, x: 90, y: 82, s: 108, r: 6 },
+  { i: ICONS.wave, x: 7, y: 36, s: 104, r: -4 },
+  { i: ICONS.palm, x: 5, y: 62, s: 128, r: -3 },
+  { i: ICONS.chair, x: 10, y: 86, s: 124, r: 4 },
+  { i: ICONS.umbrella, x: 24, y: 89, s: 104, r: -8 },
+  { i: ICONS.glass, x: 44, y: 92, s: 80, r: 5 },
+  { i: ICONS.boat, x: 61, y: 90, s: 124, r: -5 },
+  { i: ICONS.sun, x: 78, y: 89, s: 108, r: 6 },
+  { i: ICONS.flower, x: 49, y: 6, s: 64, r: 10 },
+  { i: ICONS.shell, x: 16, y: 46, s: 64, r: 8 },
+  { i: ICONS.shell, x: 73, y: 56, s: 70, r: 7 },
+  { i: ICONS.palm, x: 84, y: 46, s: 78, r: -6 },
+  // +9 (1.5× density) — edges/top, clear of the centered names
+  { i: ICONS.kite, x: 20, y: 22, s: 72, r: 6 },
+  { i: ICONS.wave, x: 88, y: 23, s: 70, r: -7 },
+  { i: ICONS.umbrella, x: 12, y: 70, s: 82, r: 5 },
+  { i: ICONS.fish, x: 36, y: 15, s: 60, r: -8 },
+  { i: ICONS.glass, x: 90, y: 67, s: 66, r: 8 },
+  { i: ICONS.fish, x: 68, y: 13, s: 70, r: -6 },
+  { i: ICONS.shell, x: 27, y: 76, s: 60, r: 7 },
+  { i: ICONS.palm, x: 80, y: 31, s: 74, r: -4 },
+  { i: ICONS.sun, x: 58, y: 11, s: 64, r: 9 },
+];
+
+const title = t('meta.title');
+const description = t('meta.desc');
+const { first, second } = WEDDING.couple;
+---
+
+<BaseLayout locale={locale} title={title} description={description}>
+  <!-- ===================== NAV ===================== -->
+  <header
+    id="nav"
+    class="fixed inset-x-0 top-0 z-50 flex items-center justify-between gap-4 border-b border-transparent bg-paper/80 px-pad py-3.5 backdrop-blur transition-[border-color,box-shadow] data-[scrolled]:border-line data-[scrolled]:shadow-card"
+  >
+    <a href="#top" class="whitespace-nowrap font-display text-2xl">{first} <span class="text-brand">&amp;</span> {second}</a>
+    <nav class="hidden gap-5 xl:flex" aria-label="Primary">
+      {navLinks.map((l) => (
+        <a href={l.href} class="whitespace-nowrap font-mono text-xs uppercase tracking-label text-ink-soft transition-colors hover:text-ink">{t(l.key)}</a>
+      ))}
+    </nav>
+    <div class="flex items-center gap-3.5">
+      <LangToggle locale={locale} />
+      <a href="#rsvp" class="hidden rounded-pill bg-brand px-6 py-3 font-mono text-xs font-bold uppercase tracking-label text-white shadow-btn transition-transform hover:-translate-y-0.5 sm:inline-flex">{t('nav.rsvp')}</a>
+      <button id="burger" class="flex flex-col gap-1.5 p-1.5 xl:hidden" aria-label={t('nav.menu')} aria-expanded="false" aria-controls="mobileMenu">
+        <span class="block h-0.5 w-6 bg-ink"></span><span class="block h-0.5 w-6 bg-ink"></span><span class="block h-0.5 w-6 bg-ink"></span>
+      </button>
+    </div>
+  </header>
+
+  <!-- mobile menu (hidden by default; the `flex` class is toggled on by JS so
+       it can't override the [hidden] attribute; xl:hidden keeps it off desktop) -->
+  <div id="mobileMenu" hidden class="fixed inset-0 z-40 flex-col items-center justify-center gap-2 bg-paper/98 backdrop-blur xl:hidden">
+    {navLinks.map((l) => (
+      <a href={l.href} data-mm-link class="font-display text-3xl text-ink active:text-brand">{t(l.key)}</a>
+    ))}
+  </div>
+
+  <span id="top"></span>
+  <main id="main">
+    <!-- ===================== HERO ===================== -->
+    <section class="relative grid min-h-[100svh] place-items-center overflow-hidden px-pad pb-24 pt-24">
+      <div class="hero-scatter" id="scatter" aria-hidden="true">
+        {scatter.map((it, idx) => (
+          <div
+            class="hero-icon"
+            style={`left:${it.x}%;top:${it.y}%;--s:${it.s}px;--rot:${it.r}deg;--dur:${6 + (idx % 5) * 0.8}s;--delay:${((idx * 0.27) % 3).toFixed(2)}s`}
+          >
+            <img src={it.i} alt="" loading="lazy" />
+          </div>
+        ))}
+      </div>
+      <div class="relative z-[5] px-7 py-10 text-center">
+        <div class="eyebrow mb-2.5 text-ink-soft">{t('hero.eyebrow')}</div>
+        <h1 class="font-display leading-[0.86]" style="font-size:clamp(78px,15vw,168px)">{first}</h1>
+        <div class="font-display text-brand" style="font-size:clamp(28px,5vw,52px)">{t('hero.and')}</div>
+        <div class="font-display leading-[0.86]" style="font-size:clamp(78px,15vw,168px)">{second}</div>
+        <div class="mt-5 font-mono font-bold tracking-[0.26em]" style="font-size:clamp(22px,3.4vw,34px)">{WEDDING.date.short}</div>
+        <div class="mt-2.5 font-mono uppercase tracking-[0.32em] text-ink-soft" style="font-size:clamp(11px,1.6vw,14px)">{t('hero.loc')}</div>
+        <div class="mt-7 flex flex-wrap justify-center gap-3.5">
+          <a href="#rsvp" class="rounded-pill bg-brand px-8 py-4 font-mono text-sm font-bold uppercase tracking-label text-white shadow-btn transition-transform hover:-translate-y-0.5">{t('hero.rsvp')}</a>
+          <a href="#details" class="rounded-pill border-[1.5px] border-ink px-8 py-4 font-mono text-sm font-bold uppercase tracking-label text-ink transition-colors hover:bg-ink hover:text-white">{t('hero.details')}</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== COUNTDOWN ===================== -->
+    <section id="countdown" data-target={WEDDING.date.start} class="border-y border-line py-section-y">
+      <Container class="text-center">
+        <div class="eyebrow mb-7 text-coral">{t('cd.title')}</div>
+        <div class="flex flex-wrap justify-center gap-x-[clamp(24px,6vw,72px)] gap-y-6">
+          {([['d', 'cd.days'], ['h', 'cd.hours'], ['m', 'cd.minutes'], ['s', 'cd.seconds']] as [string, UIKey][]).map(([k, lab]) => (
+            <div class="text-center">
+              <div class="font-mono font-bold leading-none" style="font-size:clamp(38px,6vw,58px)" data-cd={k}>00</div>
+              <div class="mt-2 font-mono text-[11px] uppercase tracking-[0.24em] text-ink-soft">{t(lab)}</div>
+            </div>
+          ))}
+        </div>
+      </Container>
+    </section>
+
+    <div class="ribbon border-b border-line" aria-hidden="true">
+      {[ICONS.wave, ICONS.sun, ICONS.umbrella, ICONS.glass, ICONS.shell, ICONS.flower, ICONS.shell, ICONS.fish, ICONS.palm, ICONS.kite].map((s) => <img src={s} alt="" loading="lazy" />)}
+    </div>
+
+    <!-- ===================== OUR STORY ===================== -->
+    <Section id="story">
+      <div class="grid items-center gap-[clamp(34px,6vw,72px)] md:grid-cols-[1.05fr_0.95fr]">
+        <div>
+          <div class="eyebrow text-teal">{t('story.eyebrow')}</div>
+          <h2 class="section-h">{t('story.h')}</h2>
+          <p class="mb-4 text-ink-soft">{t('story.p1')}</p>
+          <p class="mb-4 text-ink-soft">{t('story.p2')}</p>
+          <p class="mb-4 text-ink-soft">{t('story.p3')}</p>
+        </div>
+        <div class="grid grid-cols-2 gap-3.5" aria-hidden="true">
+          {storyTiles.map((tile) => (
+            <div class:list={['grid w-full place-items-center rounded-card shadow-card', tile.cls]}>
+              <img src={tile.icon} alt="" class="h-16 w-16 opacity-80" />
+            </div>
+          ))}
+        </div>
+      </div>
+    </Section>
+
+    <!-- ===================== DETAILS ===================== -->
+    <Section id="details" center>
+      <div class="eyebrow text-coral">{t('det.eyebrow')}</div>
+      <h2 class="section-h">{t('det.h')}</h2>
+      <p class="lead mx-auto">{t('det.lead')}</p>
+      <div class="mt-11 grid gap-[18px] text-left sm:grid-cols-3">
+        {detailCards.map((c) => (
+          <div class="rounded-card border border-line bg-card p-7 transition-[transform,box-shadow] hover:-translate-y-1 hover:shadow-card-hover">
+            <img src={c.icon} alt="" class="mb-3.5 h-[62px] w-auto" />
+            <div class="font-mono text-[11.5px] font-bold uppercase tracking-[0.2em] text-ink-soft">{t(c.k)}</div>
+            <div class="my-1 font-mono text-[26px] font-bold">{t(c.v)}</div>
+            <div class="text-[15px] text-ink-soft">{t(c.d)}</div>
+          </div>
+        ))}
+      </div>
+      <div class="mt-7 flex flex-wrap items-center justify-center gap-3.5 font-mono text-[13px] text-ink-soft">
+        <span>{t('det.addr')}</span>
+        {SITE_LINKS.mapPin && <a href={SITE_LINKS.mapPin} target="_blank" rel="noopener" class="border-b-2 border-gold pb-0.5 text-ink">{t('common.viewMap')} ↗</a>}
+      </div>
+    </Section>
+
+    <div class="ribbon border-y border-line" aria-hidden="true">
+      {[ICONS.fish, ICONS.lighthouse, ICONS.boat, ICONS.chair, ICONS.palm, ICONS.flower, ICONS.shell, ICONS.umbrella, ICONS.fish, ICONS.sun].map((s) => <img src={s} alt="" loading="lazy" />)}
+    </div>
+
+    <!-- ===================== SCHEDULE ===================== -->
+    <Section id="schedule">
+      <div class="text-center">
+        <div class="eyebrow text-palm">{t('sch.eyebrow')}</div>
+        <h2 class="section-h">{t('sch.title')}</h2>
+        <p class="lead mx-auto">{t('sch.lead')}</p>
+      </div>
+      <ul class="mx-auto mt-10 max-w-[760px]">
+        {eventsRendered.map(({ entry: ev, Content }) => (
+          <li class="grid grid-cols-1 items-start gap-4 border-t border-line py-6 last:border-b sm:grid-cols-[130px_1fr] sm:gap-[clamp(16px,4vw,40px)]">
+            <div class="font-mono text-sm font-bold tracking-[0.04em]">
+              <span>{ev.data.dateLabel ?? t('common.detailsToFollow')}</span>
+              {ev.data.timeLabel && <small class="mt-1 block font-normal uppercase tracking-[0.18em] text-ink-faint">{ev.data.timeLabel}</small>}
+            </div>
+            <div class="flex items-start gap-4">
+            <div class="flex flex-none items-center gap-2">
+              <img src={eventIcon[ev.id.split('/')[1]] ?? ICONS.shell} alt="" class="h-[54px] w-auto" />
+            </div>
+              <div>
+                <h3 class="font-display text-[27px]">{ev.data.title}</h3>
+                <div class="mt-1"><span class:list={['font-mono text-[11px] font-bold uppercase tracking-[0.12em]', accentText[ev.data.accent]]}>{t(audienceKey[ev.data.audience])}</span></div>
+                <div class="prose-tl mt-1.5 text-[15px] text-ink-soft"><Content /></div>
+              </div>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </Section>
+
+    <!-- ===================== RSVP ===================== -->
+    <Section id="rsvp" center class="bg-paper-2">
+      <div class="eyebrow text-coral">{t('rsvp.eyebrow')}</div>
+      <h2 class="section-h">{t('rsvp.h')}</h2>
+      {RSVP_ANNOUNCED ? (
+        <Fragment>
+          <p class="lead mx-auto">{t('rsvp.lead')}</p>
+          <a href={RSVP_LANG_PATH[locale]} class="mt-7 inline-flex rounded-pill bg-brand px-9 py-4 font-mono text-sm font-bold uppercase tracking-label text-white shadow-btn transition-transform hover:-translate-y-0.5">{t('rsvp.open')} ↗</a>
+        </Fragment>
+      ) : (
+        <Fragment>
+          <p class="lead mx-auto">{t('rsvp.soonLead')}</p>
+          <span class="mt-7 inline-flex cursor-not-allowed rounded-pill bg-ink/10 px-9 py-4 font-mono text-sm font-bold uppercase tracking-label text-ink-faint" aria-disabled="true">{t('rsvp.open')} · {t('rsvp.soon')}</span>
+        </Fragment>
+      )}
+    </Section>
+
+    <!-- ===================== GALLERY (teaser → /gallery) ===================== -->
+    <Section id="gallery">
+      <Gallery locale={locale} />
+    </Section>
+
+    <div class="ribbon border-y border-line" aria-hidden="true">
+      {[ICONS.glass, ICONS.shell, ICONS.kite, ICONS.wave, ICONS.fish, ICONS.palm, ICONS.lighthouse, ICONS.shell, ICONS.flower, ICONS.chair].map((s) => <img src={s} alt="" loading="lazy" />)}
+    </div>
+
+    <!-- ===================== AROUND TOWN ===================== -->
+    <Section id="city">
+      <div class="text-center">
+        <div class="eyebrow text-ocean">{t('city.eyebrow')}</div>
+        <h2 class="section-h">{t('city.h')}</h2>
+        <p class="lead mx-auto">{t('city.lead')}</p>
+      </div>
+      <div class="mt-10 grid gap-[18px] sm:grid-cols-2 lg:grid-cols-4">
+        {cityCards.map((c) => (
+          <div class="rounded-card border border-line bg-card p-7">
+            <img src={c.icon} alt="" class="mb-3.5 h-[58px] w-auto" />
+            <h3 class="font-display text-[23px]">{t(c.t)}</h3>
+            <p class="mt-1.5 text-[15px] text-ink-soft">{t(c.d)}</p>
+          </div>
+        ))}
+      </div>
+    </Section>
+
+    <!-- ===================== TRAVEL ===================== -->
+    <Section id="travel" class="bg-paper-2">
+      <div class="text-center">
+        <div class="eyebrow text-gold">{t('trv.eyebrow')}</div>
+        <h2 class="section-h">{t('trv.h')}</h2>
+        <p class="lead mx-auto">{t('trv.lead')}</p>
+      </div>
+      <div class="mt-10 grid gap-[18px] md:grid-cols-2">
+        {travelCards.map((c) => {
+          const Tag = c.href ? 'a' : 'div';
+          return (
+            <Tag
+              href={c.href}
+              target={c.href ? '_blank' : undefined}
+              rel={c.href ? 'noopener' : undefined}
+              class:list={[
+                'flex gap-4 rounded-card border border-line bg-card p-7',
+                c.href && 'transition-[transform,box-shadow] hover:-translate-y-1 hover:shadow-card-hover',
+              ]}
+            >
+              <img src={c.icon} alt="" class="h-[58px] w-auto flex-none" />
+              <div>
+                <h3 class="font-display text-[25px]">
+                  {t(c.t)}
+                  {c.href && <span class="ml-1 text-ink-faint" aria-hidden="true">↗</span>}
+                </h3>
+                <p class="mt-1.5 text-[15px] text-ink-soft">{t(c.d)}</p>
+              </div>
+            </Tag>
+          );
+        })}
+      </div>
+    </Section>
+
+    <!-- ===================== FAQ ===================== -->
+    <Section id="faq">
+      <div class="text-center">
+        <div class="eyebrow text-teal">{t('faq.eyebrow')}</div>
+        <h2 class="section-h">{t('faq.h')}</h2>
+      </div>
+      <div class="mx-auto mt-8 max-w-[780px]">
+        {faqRendered.map(({ entry: item, Content }) => (
+          <details class="group border-t border-line last:border-b">
+            <summary class="flex cursor-pointer list-none items-center justify-between py-5 font-body text-lg font-medium marker:content-['']">
+              <span>{item.data.question}</span>
+              <span class="ml-4 font-mono text-2xl text-coral transition-transform group-open:rotate-45">+</span>
+            </summary>
+            <div class="prose-faq pb-5 text-[15.5px] text-ink-soft"><Content /></div>
+          </details>
+        ))}
+      </div>
+    </Section>
+
+    <!-- ===================== GIFTS ===================== -->
+    <Section id="gifts" center>
+      <img src={ICONS.shell} alt="" class="mx-auto mb-2 h-24" />
+      <div class="eyebrow text-coral">{t('gift.eyebrow')}</div>
+      <h2 class="section-h">{t('gift.h')}</h2>
+      <p class="lead mx-auto max-w-[620px]">{t('gift.lead')}</p>
+      {SITE_LINKS.gifts && <a href={SITE_LINKS.gifts} target="_blank" rel="noopener" class="mt-6 inline-flex rounded-pill bg-brand px-9 py-4 font-mono text-sm font-bold uppercase tracking-label text-white shadow-btn transition-transform hover:-translate-y-0.5">{t('gift.btn')}</a>}
+    </Section>
+  </main>
+
+  <!-- ===================== FOOTER ===================== -->
+  <footer class="border-t border-line py-14 text-center">
+    <Container>
+      <div class="font-display text-[42px]">{first} <span class="text-brand">&amp;</span> {second}</div>
+      <div class="mt-2.5 font-mono text-xs uppercase tracking-[0.18em] text-ink-soft">{WEDDING.date.short} · {WEDDING.venue.area} · {WEDDING.venue.city}</div>
+      <div class="mt-5 flex flex-wrap justify-center gap-6">
+        {SITE_LINKS.playlist && <a href={SITE_LINKS.playlist} target="_blank" rel="noopener" class="border-b-2 border-gold pb-0.5 font-mono text-xs uppercase tracking-[0.12em]">{t('foot.playlist')}</a>}
+        <a href="#rsvp" class="border-b-2 border-gold pb-0.5 font-mono text-xs uppercase tracking-[0.12em]">{t('nav.rsvp')}</a>
+        <a href="#gifts" class="border-b-2 border-gold pb-0.5 font-mono text-xs uppercase tracking-[0.12em]">{t('nav.gifts')}</a>
+      </div>
+      {WEDDING.hashtag && <div class="mt-4 font-mono text-[11px] tracking-[0.16em] text-ink-faint">{WEDDING.hashtag}</div>}
+    </Container>
+  </footer>
+
+  <!-- Functional enhancement: countdown + nav scrolled state + mobile menu.
+       Decorative only beyond this; page is fully usable with JS disabled. -->
+  <script>
+    // Hero scatter: icons gently repel from the cursor (pointer devices only,
+    // respecting reduced-motion). The wrapper gets the repel translate; the
+    // inner <img> keeps its float/rotate — separate elements, no transform clash.
+    const scatterEl = document.getElementById('scatter');
+    const canRepel =
+      scatterEl &&
+      !window.matchMedia('(prefers-reduced-motion: reduce)').matches &&
+      window.matchMedia('(hover: hover)').matches;
+    if (canRepel) {
+      const wraps = Array.from(scatterEl.querySelectorAll('.hero-icon')).map((el) => ({
+        el: el as HTMLElement,
+        ox: 0,
+        oy: 0,
+      }));
+      const RADIUS = 200;
+      const MAX = 70;
+      let px = -9999;
+      let py = -9999;
+      let active = false;
+      const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+      window.addEventListener(
+        'mousemove',
+        (e) => {
+          px = e.clientX;
+          py = e.clientY;
+          active = true;
+        },
+        { passive: true },
+      );
+      document.addEventListener('mouseleave', () => {
+        active = false;
+      });
+      const repel = () => {
+        for (const o of wraps) {
+          const r = o.el.getBoundingClientRect();
+          const cx = r.left + r.width / 2;
+          const cy = r.top + r.height / 2;
+          let tx = 0;
+          let ty = 0;
+          if (active) {
+            const dx = cx - px;
+            const dy = cy - py;
+            const d = Math.hypot(dx, dy);
+            if (d < RADIUS && d > 0.01) {
+              let f = 1 - d / RADIUS;
+              f *= f;
+              tx = (dx / d) * f * MAX;
+              ty = (dy / d) * f * MAX;
+            }
+          }
+          o.ox = lerp(o.ox, tx, 0.12);
+          o.oy = lerp(o.oy, ty, 0.12);
+          o.el.style.transform = `translate(${o.ox.toFixed(2)}px, ${o.oy.toFixed(2)}px)`;
+        }
+        requestAnimationFrame(repel);
+      };
+      requestAnimationFrame(repel);
+    }
+
+    // Countdown to the ceremony start in src/config/wedding.ts.
+    const TARGET = new Date(document.getElementById('countdown')?.dataset.target ?? '').getTime();
+    const pad = (n: number) => (n < 10 ? '0' : '') + n;
+    const set = (k: string, v: string) => {
+      const el = document.querySelector(`[data-cd="${k}"]`);
+      if (el) el.textContent = v;
+    };
+    const tick = () => {
+      const diff = Math.max(0, TARGET - Date.now());
+      const d = Math.floor(diff / 864e5);
+      set('d', d > 99 ? String(d) : pad(d));
+      set('h', pad(Math.floor((diff % 864e5) / 36e5)));
+      set('m', pad(Math.floor((diff % 36e5) / 6e4)));
+      set('s', pad(Math.floor((diff % 6e4) / 1e3)));
+    };
+    tick();
+    setInterval(tick, 1000);
+
+    // Nav scrolled state.
+    const nav = document.getElementById('nav');
+    const onScroll = () => {
+      if (!nav) return;
+      if (window.scrollY > 10) nav.setAttribute('data-scrolled', '');
+      else nav.removeAttribute('data-scrolled');
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+
+    // Mobile menu.
+    const burger = document.getElementById('burger');
+    const menu = document.getElementById('mobileMenu');
+    const setMenu = (open: boolean) => {
+      if (!menu || !burger) return;
+      menu.hidden = !open;
+      menu.classList.toggle('flex', open); // add display:flex only when open
+      burger.setAttribute('aria-expanded', String(open));
+      document.body.style.overflow = open ? 'hidden' : '';
+    };
+    burger?.addEventListener('click', () => setMenu(menu?.hidden ?? true));
+    document.querySelectorAll('[data-mm-link]').forEach((a) => a.addEventListener('click', () => setMenu(false)));
+  </script>
+</BaseLayout>

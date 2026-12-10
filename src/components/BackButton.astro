@@ -1,0 +1,30 @@
+---
+/* ----------------------------------------------------------------------------
+   BackButton — a small "← Back to home" link for the standalone sub-pages
+   (gallery, share, rsvp, events…) that sit outside the main long-scroll page.
+   Localized label (nav.back); links to the locale home by default, or to a
+   custom bare path via `to`. Presentation-agnostic: named tokens only.
+   ---------------------------------------------------------------------------- */
+import { useTranslations } from '../i18n/ui';
+import { localePath } from '../i18n/utils';
+import type { Locale } from '../i18n/config';
+
+interface Props {
+  locale: Locale;
+  to?: string;     // bare (locale-less) path; defaults to home
+  label?: string;  // override the nav.back label
+  class?: string;
+}
+const { locale, to = '', label, class: extra = '' } = Astro.props;
+const t = useTranslations(locale);
+---
+
+<a
+  href={localePath(locale, to)}
+  class:list={[
+    'inline-flex items-center gap-2 font-mono text-sm uppercase tracking-label text-ink-soft transition-colors hover:text-ink',
+    extra,
+  ]}
+>
+  <span aria-hidden="true">←</span> {label ?? t('nav.back')}
+</a>

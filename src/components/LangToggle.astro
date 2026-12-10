@@ -1,0 +1,121 @@
+---
+/* ----------------------------------------------------------------------------
+   LangToggle — co-equal EN/PT switch. Renders as plain <a> links to the SAME
+   page in the other locale, so it works with JS disabled. A tiny progressive
+   enhancement stores the manual choice in a cookie so the root auto-redirect
+   never overrides a deliberate switch.
+
+   `paths` overrides the derived hrefs for pages whose locale pair isn't a
+   first-segment swap — notably the RSVP pair (/rsvp ⇄ /pt-br/rsvp), where the
+   default derivation would send the guest to the locale homepage and lose them.
+
+   `variant="rsvp"` puts the chrome on the page-scoped RSVP palette. It also
+   fixes the contrast of the inactive label, which is `ink-faint` in the site
+   variant — 2.7:1, below AA. (The site variant is left as it was; that applies
+   to every other page and is flagged separately, not fixed here.)
+
+   The enhancement also carries the current query string across a switch, minus
+   `lang`. Without it, switching language on a personal link drops ?t= and the
+   guest lands on a page that no longer knows who they are.
+   ---------------------------------------------------------------------------- */
+import { LOCALES, LOCALE_LABEL, LOCALE_PATH, type Locale } from '../i18n/config';
+import { switchLocalePath } from '../i18n/utils';
+import { useTranslations } from '../i18n/ui';
+
+interface Props {
+  locale: Locale;
+  paths?: Record<Locale, string>;
+  variant?: 'site' | 'rsvp';
+}
+const { locale, paths, variant = 'site' } = Astro.props;
+const t = useTranslations(locale);
+---
+
+<div
+  class:list={['lang', variant === 'rsvp' && 'lang--rsvp']}
+  role="group"
+  aria-label={t('lang.label')}
+>
+  {
+    LOCALES.map((l) => {
+      const isActive = l === locale;
+      return isActive ? (
+        <span class="lang__btn lang__btn--active" aria-current="true">{LOCALE_LABEL[l]}</span>
+      ) : (
+        <a
+          class="lang__btn"
+          href={paths?.[l] ?? switchLocalePath(Astro.url, l)}
+          data-set-lang={LOCALE_PATH[l]}
+          data-keep-query
+          hreflang={l}
+        >
+          {LOCALE_LABEL[l]}
+        </a>
+      );
+    })
+  }
+</div>
+
+<script>
+  // Persist a deliberate language choice for the root redirect (/) to honor.
+  document.querySelectorAll('[data-set-lang]').forEach((el) => {
+    el.addEventListener('click', () => {
+      const seg = el.getAttribute('data-set-lang');
+      document.cookie = `si-lang=${seg}; path=/; max-age=31536000; samesite=lax`;
+    });
+  });
+
+  // Carry the current query across the switch (?t= is a guest's identity), but
+  // never the old ?lang= — that would fight the choice being made. Params
+  // already on the link win, so a pinned ?lang= survives.
+  document.querySelectorAll('a[data-keep-query]').forEach((el) => {
+    const a = el as HTMLAnchorElement;
+    const target = new URL(a.href, window.location.origin);
+    const current = new URLSearchParams(window.location.search);
+    current.delete('lang');
+    current.forEach((value, key) => {
+      if (!target.searchParams.has(key)) target.searchParams.set(key, value);
+    });
+    const query = target.searchParams.toString();
+    a.href = target.pathname + (query ? `?${query}` : '');
+  });
+</script>
+
+<style>
+  .lang {
+    display: inline-flex;
+    font-family: theme('fontFamily.mono');
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    border: 1px solid theme('colors.line.DEFAULT');
+    border-radius: theme('borderRadius.pill');
+    overflow: hidden;
+  }
+  .lang__btn {
+    padding: 6px 11px;
+    color: theme('colors.ink.faint');
+    background: none;
+    transition: 0.2s;
+    cursor: pointer;
+  }
+  .lang__btn--active {
+    background: theme('colors.ink.DEFAULT');
+    color: #fff;
+  }
+
+  /* RSVP page palette (Claude Design restyle). */
+  .lang--rsvp {
+    border-color: theme('colors.rsvp-line-2');
+  }
+  .lang--rsvp .lang__btn {
+    color: theme('colors.rsvp-ink-soft'); /* 6.3:1 on the sand page */
+  }
+  .lang--rsvp .lang__btn:hover {
+    color: theme('colors.brand-ink');
+  }
+  .lang--rsvp .lang__btn--active {
+    background: theme('colors.rsvp-ink');
+    color: theme('colors.cream');
+  }
+</style>

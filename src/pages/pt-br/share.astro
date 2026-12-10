@@ -1,0 +1,41 @@
+---
+/* ----------------------------------------------------------------------------
+   /pt-br/share — the co-equal Portuguese photo-upload page. Renders the SAME
+   PhotoUpload island as /share, but with locale="pt-BR" so the whole UI is in
+   Portuguese. Personal-link params still work: ?t=<token> / ?k=<coupleKey> are
+   read client-side by the island regardless of path, so /pt-br/share?t=… and
+   /pt-br/share?k=… behave exactly like the unprefixed route.
+
+   The canonical live links remain the unprefixed /share?t=… and /share?k=…
+   (see src/pages/share.astro) — this page is the prefixed PT entry point the
+   language toggle and PT RSVP CTA route to. It does NOT replace /share.
+   ---------------------------------------------------------------------------- */
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Section from '../../components/Section.astro';
+import BackButton from '../../components/BackButton.astro';
+import PhotoUpload from '../../components/PhotoUpload.svelte';
+import { useTranslations } from '../../i18n/ui';
+
+const locale = 'pt-BR' as const;
+const t = useTranslations(locale);
+---
+
+<BaseLayout
+  locale={locale}
+  title={t('share.title')}
+  description={t('share.metaDesc')}
+>
+  <main id="main">
+    <Section center>
+      <div class="eyebrow text-brand">{t('share.eyebrow')}</div>
+      <h1 class="section-h">{t('share.h')}</h1>
+      <p class="lead mx-auto">{t('share.lead')}</p>
+      <div class="mt-8">
+        <PhotoUpload client:load locale={locale} />
+      </div>
+      <div class="mt-12">
+        <BackButton locale={locale} />
+      </div>
+    </Section>
+  </main>
+</BaseLayout>

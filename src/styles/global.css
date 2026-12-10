@@ -1,0 +1,163 @@
+/* ============================================================================
+   Global styles. Tailwind base/components/utilities (applyBaseStyles:false in
+   astro.config, so we own the base layer here). All visual values resolve to
+   the named tokens in tailwind.config.mjs — no raw hex/font literals.
+   Fonts are loaded with <link rel="preconnect"> + display=swap in BaseLayout.
+   ============================================================================ */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 78px;
+  }
+  body {
+    @apply bg-paper text-ink font-body;
+    font-size: 17px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+  ::selection {
+    @apply bg-gold text-white;
+  }
+  :focus-visible {
+    outline: 2px solid theme('colors.brand');
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.001ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.001ms !important;
+    }
+  }
+}
+
+@layer components {
+  /* Eyebrow / kicker label — Space Mono, tracked-out caps. Color is set per
+     section via a token utility (e.g. `text-coral`, `text-teal`). */
+  .eyebrow {
+    @apply font-mono text-[12.5px] font-bold uppercase tracking-eyebrow;
+  }
+
+  /* Section heading — the marker display face. */
+  .section-h {
+    @apply font-display;
+    font-size: clamp(38px, 6vw, 64px);
+    line-height: 0.94;
+    margin: 0.18em 0 0.35em;
+  }
+
+  .lead {
+    @apply text-ink-soft;
+    font-size: clamp(16px, 2vw, 18.5px);
+    max-width: 60ch;
+  }
+
+  /* Skip link — visible on focus only. */
+  .skip-link {
+    @apply sr-only;
+  }
+  .skip-link:focus {
+    @apply not-sr-only fixed left-4 top-4 z-[100] rounded-pill bg-ink px-4 py-2 font-mono text-sm text-white;
+  }
+
+  /* --------------------------------------------------------------------------
+     RSVP restyle: PAGE-SCOPED. Everything in this block only
+     applies inside the `.rsvp-scope` wrapper on /rsvp, so the rest of the site
+     keeps its current look until it gets the same sweep.
+
+     The focus ring keeps its shape — 2px outline, 3px offset, as everywhere
+     else — and only changes color: `brand` is 3.1:1 against the sand page,
+     `brand-deep` is 4.9:1.
+     -------------------------------------------------------------------------- */
+  .rsvp-scope :focus-visible {
+    outline-color: theme('colors.brand-deep');
+  }
+
+  /* RSVP layout: the art fills the background from 640px and the card column
+     floats over it; below 640px the art is a band across the top. */
+  .rsvp-art {
+    position: relative;
+    height: clamp(236px, 46vw, 320px);
+    overflow: hidden;
+    background-color: theme('colors.peach');
+  }
+
+  @media (min-width: 640px) {
+    .rsvp-art {
+      position: fixed;
+      inset: 0;
+      height: auto;
+    }
+    /* Fixed, the painting has no bottom edge for the seam to close. */
+    .rsvp-art__seam {
+      display: none;
+    }
+  }
+
+  /* Hero decorative icon scatter (aria-hidden). Server-rendered positions;
+     gentle float via CSS only — disabled under reduced-motion. */
+  .hero-scatter {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+  }
+  .hero-icon {
+    position: absolute;
+    width: var(--s, 100px);
+    margin-left: calc(var(--s, 100px) / -2);
+    margin-top: calc(var(--s, 100px) / -2);
+    will-change: transform; /* repel translate is applied here by JS */
+  }
+  .hero-icon img {
+    width: 100%;
+    display: block;
+    transform: rotate(var(--rot, 0deg));
+    -webkit-user-drag: none;
+    user-select: none;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    /* float on the IMG so it doesn't clash with the wrapper's repel transform */
+    .hero-icon img {
+      animation: bob var(--dur, 7s) ease-in-out infinite;
+      animation-delay: var(--delay, 0s);
+    }
+  }
+
+  /* Icon ribbon divider. */
+  .ribbon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(18px, 4vw, 46px);
+    padding: 26px theme('spacing.pad');
+  }
+  .ribbon img {
+    height: clamp(34px, 5vw, 52px);
+    width: auto;
+    opacity: 0.95;
+  }
+}
+
+@layer base {
+  @keyframes bob {
+    0%,
+    100% {
+      transform: translateY(0) rotate(var(--rot, 0deg));
+    }
+    50% {
+      transform: translateY(-12px) rotate(var(--rot, 0deg));
+    }
+  }
+}
