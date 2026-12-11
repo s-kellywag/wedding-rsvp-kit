@@ -1,5 +1,7 @@
 # Wedding RSVP Kit
 
+> **About this repo:** a de-identified, generally adoptable version of a real wedding site. Guests, the couple, venues and photos are replaced with invented ones, and the couple, events and guest list are set in config and a spreadsheet so any couple can adopt it.
+
 A bilingual (English + Brazilian Portuguese) wedding website where every
 household gets a **private RSVP link**. The link shows only the events that
 household is invited to, asks for a +1 or children only when the invitation
