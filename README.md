@@ -30,7 +30,7 @@ Needs Node 20+ (22 recommended, see `.nvmrc`) and `python3`.
 git clone <this repo> wedding-rsvp-kit && cd wedding-rsvp-kit
 npm ci
 npm run build                      # runs the i18n parity check, then astro build
-npx playwright install chromium    # once, for the e2e test and screenshots
+npx playwright install chromium    # once, for the e2e test and screenshots (shared Playwright cache)
 npm test                           # mock-backend unit tests + the end-to-end test
 ```
 
@@ -40,8 +40,12 @@ To click through it yourself:
 npm run mock                       # terminal 1: mock backend on 127.0.0.1:8787
 cp .env.example .env               # RSVP_WEBAPP_URL=http://127.0.0.1:8787
 npm run dev                        # terminal 2
-open http://localhost:4321/rsvp?t=demo
+open http://localhost:4321/rsvp?t=demo   # or paste it into a browser
 ```
+
+In `npm run dev`, Astro answers the unprefixed pages (`/rsvp`, `/share`, `/wedding-party`) with a 404
+status because of the i18n routing setting, although they render normally. The built site serves them
+as ordinary pages. The request the form sends to `/api/rsvp` is shown in `demo/e2e.mjs`.
 
 Demo tokens: `demo` (everything), `family`, `partial`, `answered`, `long`,
 `ptbr`, `solo`, `plusone`, `kids`, `rehearsal`, `solo-pt`, `wedding-only`,
